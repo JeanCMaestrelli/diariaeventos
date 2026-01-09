@@ -177,21 +177,53 @@
                 <button id="ExcluirEvento" @click="DeleteDiaria($event)" class="waves-effect waves-light btn right btnsEventos">Excluir</button>
                 <button id="ExportarEvento" @click="exportar()" class="waves-effect waves-light btn right btnsEventos">Exportar</button>
                 <button id="btnRelatorio" type="button" @click="gerarRelatorio()" class="waves-effect waves-light btn right btnsEventos">RELATÓRIO</button>
-                <button id="btnFiltros" type="button" @click="filtroTabela()" class="waves-effect waves-light btn right btnsEventos">Exibir Filtros</button>
             </div>
-            <br>
+            <div class="row">
+                <!-- Select para escolher a coluna -->
+                <div class="input-field col s4">
+                    <select v-model="colunaSelecionada">
+                    <option value="" disabled >Escolha a coluna</option>
+                    <option value="codausencia">Código</option>
+                    <option value="datadiaria">Data</option>
+                    <option value="ausente">Ausente</option>
+                    <option value="substituto">Substituto</option>
+                    <option value="gerente">Gerente</option>
+                    <option value="secao">Garagem</option>
+                    <option value="motivo">Motivo</option>
+                    <option value="aprovado">Aprovado</option>
+                    <option value="exportado">Exportado</option>
+                    </select>
+                    <label>Coluna para filtrar</label>
+                </div>
+
+                <!-- Campo de filtro genérico -->
+                <div class="input-field col s4" v-if="colunaSelecionada && colunaSelecionada !== 'datadiaria'">
+                    <input type="text" v-model="valorFiltro" placeholder="Digite o filtro">
+                </div>
+
+                <!-- Campos de data inicial e final -->
+                <div class="input-field col s4" v-if="colunaSelecionada === 'datadiaria'">
+                    <input type="date" v-model="dataInicial">
+                    <label>Data Inicial</label>
+                </div>
+                <div class="input-field col s4" v-if="colunaSelecionada === 'datadiaria'">
+                    <input type="date" v-model="dataFinal">
+                    <label>Data Final</label>
+                </div>
+                </div>
+
             <div class="row">
                 <div class="col s12 z-depth-1" id="tableContainerDA" >
                     <table :items="Rows" class="centered striped" id="tabDados">
                         <thead style="height:60px;border-bottom: solid;border-width: thin;">
                         <tr>
-                            <th class="tblColText"><span class="tblHeader">Marcar</span>
+                            <th class="tblColText"><span class="tblHeader">Marcar
                                 <!-- Checkbox para marcar todos -->
                                 <label>
                                 <input type="checkbox" v-model="selectAll" @change="toggleAll"/>
                                 <span></span>
                                 </label>
-                            </th>
+                            </span></th>
                             <th class="tblColText"><span class="tblHeader">Código</span></th>
                             <th class="tblColText"><span class="tblHeader">Data</span></th>
                             <th class="tblColText"><span class="tblHeader">Ausente</span></th>
@@ -204,7 +236,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="tipo in lstAusencias" :key="tipo.codausencia">
+                            <tr v-for="tipo in dadosFiltrados" :key="tipo.codausencia">
                                 <td>
                                     <label>
                                         <input type="checkbox" :id="tipo.codausencia" v-model="selectedRows" :value="tipo"/>
@@ -305,6 +337,10 @@
             nexport: [],
             export: [],
             exportados: [],
+            colunaSelecionada: "datadiaria",
+            valorFiltro: "",
+            dataInicial: "",
+            dataFinal: "",
             USUARIO: JSON.parse(sessionStorage.getItem("batata")).usuario
         }
     },
@@ -316,9 +352,7 @@
                 if(this.lstAusencias.length == rows)
                 {
                      setTimeout(  () => {
-                        //api.loadingOff();
                         M.FormSelect.init(document.querySelectorAll('select'));
-                        //this.filtroTabela();
                     }, "1000");
                 }
             })
@@ -371,12 +405,35 @@
                 return this.lstColaboradoresSubs;
             }
             
+        },
+        dadosFiltrados() {
+            return this.lstAusencias.filter(item => {
+                if (!this.colunaSelecionada) return true;
+
+                // Filtro por data (período)
+                if (this.colunaSelecionada === "datadiaria") {
+                    if (this.dataInicial && this.dataFinal) {
+                        const dataItem = new Date(item.datadiaria.split('/').reverse().join('-'));
+                        const inicio = new Date(this.dataInicial);
+                        const fim = new Date(this.dataFinal);
+                        return dataItem >= inicio && dataItem <= fim;
+                    }
+                    return true;
+                }
+
+                // Filtro genérico (texto)
+                const valor = this.valorFiltro.toLowerCase();
+                return item[this.colunaSelecionada]?.toString().toLowerCase().includes(valor);
+            });
         }
+
     },
     watch: {
         // Atualiza o checkbox geral conforme seleção individual
-        selectedRows(newVal) {
-            this.selectAll = newVal.length === this.lstAusencias.length;
+        selectedRows(newVal) 
+        {
+            // Atualiza o checkbox geral conforme seleção
+            this.selectAll = newVal.length > 0 && newVal.length === this.dadosFiltrados.length;
         }
     },
     methods:
@@ -384,8 +441,9 @@
         toggleAll() 
         {
             if (this.selectAll) {
-                // Marca todos
-                this.selectedRows = [...this.lstAusencias];
+                // Marca apenas os itens filtrados
+                this.selectedRows = [...this.dadosFiltrados];
+
             } else {
                 // Desmarca todos
                 this.selectedRows = [];
@@ -1109,30 +1167,6 @@
             return dt1 >= dt2 ? true : false
 
         },
-        filtroTabela()
-        {
-            if(!this.filtro)
-            {
-                this.filtro = true;
-                let colHeaders = document.querySelectorAll('.tblColText');
-                document.querySelector('#btnFiltros').textContent = "Esconder Filtro";
-                colHeaders.forEach((colHeader, index) => {
-                    colHeader.appendChild(generateDropdown(index));
-                });
-            }
-            else
-            {
-                this.filtro = false;
-                let colHeaders = document.querySelectorAll('.tblColText');
-                document.querySelector('#btnFiltros').textContent = "Exibir Filtros";
-                colHeaders.forEach((colHeader, index) => {
-                    let child = document.querySelector('[id="slc-'+index+'"]');
-                    colHeader.removeChild(child);
-                });
-                resetfilter();
-            }
-            
-        },
         async exportar()
         {
         
@@ -1192,10 +1226,11 @@
                     const a = document.createElement('a');
                     a.style.display = 'none';
                     a.href = url;
-                    a.download = 'arquivo.txt';
+                    a.download = 'arq.importacao.rm.txt';
                     document.body.appendChild(a);
                     a.click();
                     window.URL.revokeObjectURL(url);
+                    toast.success("Arquivo de exportação gerado com sucesso!");
                 })
                 .catch(error => console.error('Erro ao baixar o arquivo:', error));
             }
@@ -1351,91 +1386,6 @@
         this.getAllDiariasAusencia();
     }
   }
-
-function generateDropdown(index) 
-{
-    let columnData = [];
-    let rows = document.querySelectorAll('tr');
-    rows.forEach((row, i) => {
-        if (i == 0) {
-            columnData.push('');
-            return;
-        }
-        let cells = row.getElementsByTagName('td');
-        columnData.push(cells[index].innerText);
-    });
-    // REMOVE DUPLICATES
-    let uniqColumnData = [...new Set(columnData)];
-    // GENERATE THE SELECT OPTION
-    let select = document.createElement('select');
-
-    uniqColumnData.map((data) => {
-        let option = document.createElement('option');
-        option.setAttribute('value', data);
-
-        let optionText = document.createTextNode(data);
-        option.appendChild(optionText);
-
-        select.appendChild(option);
-    });
-    select.classList.add("browser-default");
-    select.classList.add("filtros");
-    select.setAttribute('id', "slc-"+index);
-    select.addEventListener('change', function() {
-        filterTable(this.value);
-        clearSelect(select.id);
-    });
-
-    return select;
-}
-
-function clearSelect(id) 
-{
-    let selects = document.getElementsByClassName('filtros');
-
-    Array.from(selects).forEach((el) => {
-        if (id !== el.attributes.id.value) {
-            el.value = '';
-        }
-    });
-}
-
-function resetfilter()
-{
-    const table = document.querySelector('#tabDados');
-    const rows = table.getElementsByTagName('tr');
-    for (let i = 1; i < rows.length; i++) {
-        const cells = rows[i].getElementsByTagName('td');
-        for (let j = 0; j < cells.length; j++) {
-            rows[i].style.display = '';
-        }
-    }
-}
-
-function filterTable(filter) 
-{
-    const table = document.querySelector('#tabDados');
-    const rows = table.getElementsByTagName('tr');
-
-    // LOOP THROUGH ALL ROWS EXCEPT FOR HEADERS
-    for (let i = 1; i < rows.length; i++) {
-        const cells = rows[i].getElementsByTagName('td');
-        let found = false;
-
-        // LOOP THROUGH ALL CELLS WITHIN THE ROW
-        for (let j = 0; j < cells.length; j++) {
-            const cellText = cells[j].textContent || cells[j].innerText;
-            if (cellText == filter || cellText.includes(filter)) {
-                found = true;
-                break;
-            }
-        }
-        rows[i].style.display = found ? '' : 'none';
-    }
-}
-
-/* M.FormSelect.init(document.querySelectorAll('select'));
-M.updateTextFields(); */
 
 </script>
   <style scoped>

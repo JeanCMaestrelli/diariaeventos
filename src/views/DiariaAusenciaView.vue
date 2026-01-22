@@ -65,21 +65,7 @@
                                 <label for="txt_HoraFim">Fim</label>
                             </div>
                         </div>
-                        <div hidden class="row"> 
-                            <div class="input-field col s12 m6 l6">
-                                <input  @keyup="Moeda(this.VALORDIARIA,'VALORDIARIA')" v-model="VALORDIARIA" id="txt_VDiaria" name="txt_VDiaria" type="text" class="validate" required 
-                                oninvalid="this.setCustomValidity('Informe o Valor da Diária !!!')"
-                                onchange="try{setCustomValidity('')}catch(e){}" 
-                                >
-                                <label for="txt_VDiaria">Valor da Diária</label>
-                            </div>
-                            <div class="input-field col s12 m6 l6">
-                                <input  @keyup="Moeda(this.VDCOORDENADOR,'VDCOORDENADOR')" v-model="VDCOORDENADOR" id="txt_VDCoordenador" name="txt_VDCoordenador" type="text" class="validate" required 
-                                oninvalid="this.setCustomValidity('Informe o Valor da Diária !!!')"
-                                onchange="try{setCustomValidity('')}catch(e){}">
-                                <label for="txt_Descricao">Valor Diária Coordenador</label>
-                            </div>
-                        </div>
+                        
                         <div class="divider" style="height: 10px;"></div>
                         <br>
                         <div class="row">
@@ -101,33 +87,37 @@
                                 </select>
                                 <label>Colaborador Substituto</label>
                             </div>
-                            <div class="input-field col l5 m6 s12 right" >
-                                 <label class="right" style="display: contents;">
-                                    <span>O Substituto é Coordenador?</span>
+                            <div class="input-field col l6 m6 s12 " >
+                                 
                                     <select id="chk_Coordenador" v-model="Coordenador">
                                         <option  value="">Selecione o cargo</option>
                                         <option :value="0">Operador</option>
                                         <option :value="1">Coordenador</option>
                                     </select>
-                                </label>
+                                <label>O Substituto é Coordenador?</label>
                             </div>
-                            <div class="input-field col s12">
-                                <select v-model="Gerente" id="txt_Gerente" name="txt_Gerente" class="validate">
-                                    <option value="" disabled selected>Escolha</option>
-                                    <option v-for="option in lstGerente" :key="option.codpessoa" :value=option.codpessoa>
-                                        {{ option.nome }} - {{ option.funcao }} - {{ option.secao }}
-                                    </option>
-                                </select>
-                                <label>Gerente Responsável</label>
+                            <div class="input-field col l6 m6 s12 ">
+                                <input disabled=""  @keyup="Moeda(this.VALORDIARIA,'VALORDIARIA')" v-model="VALORDIARIA" id="txt_VDiaria" name="txt_VDiaria" type="text" class="validate" required 
+                                oninvalid="this.setCustomValidity('Informe o Valor da Diária !!!')"
+                                onchange="try{setCustomValidity('')}catch(e){}" 
+                                >
+                                <label for="txt_VDiaria">Valor da Diária</label>
+                            </div>
+                            <div hidden="" class="input-field col s12 m6 l6">
+                                <input  @keyup="Moeda(this.VDCOORDENADOR,'VDCOORDENADOR')" v-model="VDCOORDENADOR" id="txt_VDCoordenador" name="txt_VDCoordenador" type="text" class="validate" required 
+                                oninvalid="this.setCustomValidity('Informe o Valor da Diária !!!')"
+                                onchange="try{setCustomValidity('')}catch(e){}">
+                                <label for="txt_Descricao">Valor Diária Coordenador</label>
                             </div>
                         </div>
+        
                         <div class="divider" style="height: 10px;"></div>
                         <br>
                         <div class="row">
                             <div class="input-field col s6">
                                 <label style="display: contents;">
                                     <input id="chk_valeRefeicao" @change="check('valeRefeicao')" v-model="valeRefeicao" type="checkbox" checked="" />
-                                    <span style="padding-left: 35px;margin-top: 25px;">Vale Refeição</span>
+                                    <span style="margin-top: 25px;">Vale Refeição</span>
                                 </label>
                             </div>
                             <div class="input-field col s6">
@@ -140,7 +130,7 @@
                             <div class="input-field col s6">
                                 <label style="display: contents;">
                                     <input id="chk_valeTransporte" @change="check('valeTransporte')" v-model="valeTransporte" type="checkbox" checked="" />
-                                    <span style="padding-left: 35px;margin-top: 25px;">Vale Transporte</span>
+                                    <span style="margin-top: 25px;">Vale Transporte</span>
                                 </label>
                             </div>
                             <div class="input-field col s6">
@@ -151,6 +141,20 @@
                         </div>
                         <div class="divider" style="height: 10px;"></div>
                         <br>
+                        <div class="row"> 
+                            
+                            <div class="input-field col s12">
+                                <select v-model="Gerente" id="txt_Gerente" name="txt_Gerente" class="validate">
+                                    <option value="" disabled selected>Escolha</option>
+                                    <option v-for="option in lstGerente" :key="option.codpessoa" :value=option.codpessoa>
+                                        {{ option.nome }} - {{ option.funcao }} - {{ option.secao }}
+                                    </option>
+                                </select>
+                                <label>Gerente Responsável</label>
+                            </div>
+                        </div>
+                        <div class="divider" style="height: 10px;"></div>
+                        
                         <div class="row">
                             <div hidden class="input-field col s6">
                                 <input v-model="escala" id="txt_Escala" type="text" class="validate">
@@ -169,7 +173,7 @@
                     </form>
                 
                 </div>
-             </div>
+            </div>
             <br>
             <div class="row ">
                 <button id="CadastrarEvento" @click="Cadastrar($event)" class="waves-effect waves-light btn right btnsEventos" href="#FormCadAusencia">Cadastrar</button>
@@ -195,10 +199,20 @@
                     </select>
                     <label>Coluna para filtrar</label>
                 </div>
+                
 
                 <!-- Campo de filtro genérico -->
-                <div class="input-field col s4" v-if="colunaSelecionada && colunaSelecionada !== 'datadiaria'">
+                <div class="input-field col s4" v-if="colunaSelecionada && colunaSelecionada !== 'datadiaria' && colunaSelecionada !== 'aprovado' && colunaSelecionada !== 'exportado'">
                     <input type="text" v-model="valorFiltro" placeholder="Digite o filtro">
+                </div>
+
+                <div class="input-field col s4" v-if="colunaSelecionada === 'aprovado' || colunaSelecionada === 'exportado'">
+                    <select id="select01" v-model="valorFiltro">
+                        <option value="" disabled >Escolha a coluna</option>
+                        <option value="1">Sim</option>
+                        <option value="0">Não</option>
+                    </select>
+                    <label>Filtro</label>
                 </div>
 
                 <!-- Campos de data inicial e final -->
@@ -210,8 +224,7 @@
                     <input type="date" v-model="dataFinal">
                     <label>Data Final</label>
                 </div>
-                </div>
-
+            </div>
             <div class="row">
                 <div class="col s12 z-depth-1" id="tableContainerDA" >
                     <table :items="Rows" class="centered striped" id="tabDados">
@@ -287,7 +300,7 @@
   </template>
   
   <script>
-
+  import { inject } from 'vue'
   import MenuLateral from '@/components/MenuLateral.vue'
   import M from 'materialize-css'
   import { api } from  "../service/apiservice.js"
@@ -295,11 +308,14 @@
   const toast = useToast();
 
   export default {
+    setup() {
+        const vdiarias = inject('dadosGlobais')
+        return { vdiarias }
+    },
     name: 'DiariaAusenciaView',
     components: {
       MenuLateral
-    },
-    data () {
+    },data () {
         return {
             titulo:"",
             lstUnidades:[],
@@ -408,6 +424,9 @@
         },
         dadosFiltrados() {
             return this.lstAusencias.filter(item => {
+
+                this.selectedRows = [];
+
                 if (!this.colunaSelecionada) return true;
 
                 // Filtro por data (período)
@@ -420,6 +439,11 @@
                     }
                     return true;
                 }
+
+                /*this.$nextTick(() => {
+                    const elem = document.getElementById('select01');
+                    M.FormSelect.init(elem);
+                }); */
 
                 // Filtro genérico (texto)
                 const valor = this.valorFiltro.toLowerCase();
@@ -452,6 +476,9 @@
         async selectColaborador()
         {
 
+            this.Coordenador = ""
+            document.getElementById("chk_Coordenador").value = "";
+
             var _CODPESUB = this.lstColaboradores.filter(a => a.codpessoa === this.Substituto)[0];
 
             let data = {
@@ -471,6 +498,27 @@
             });
 
             api.loadingOff();
+            M.updateTextFields();
+        },
+        async setarValorDiaria()
+        {
+            var _CODPESUB = this.lstColaboradores.filter(a => a.codpessoa === this.Substituto)[0];
+            var valoresDiaria = this.vdiarias.find(item => item.estado === _CODPESUB.estado && item.codfuncao === this.Coordenador);
+
+            // calcula horas trabalhadas
+            const horasTrabalhadas = api.diferencaEmHoras(this.horaInicio, this.horaFim)
+
+            if (valoresDiaria) 
+            {
+
+                // aplica regra: se horas > previstas, dobra o valor
+                const valorFinal = horasTrabalhadas > valoresDiaria.horas 
+                    ? valoresDiaria.valor * 2 
+                    : valoresDiaria.valor;
+
+                this.VALORDIARIA = api.Moeda(valorFinal.toFixed(2).toString());
+            }
+
             M.updateTextFields();
         },
         async turnover()
@@ -613,6 +661,7 @@
                 }
                 else if(this.dataDiaria === "" || this.horaInicio === "" || this.horaFim === "")
                 {
+                    toast.error("Infome a data e hora do evento.");
                     return false;
                 }
                 /* else if(this.compareDates(databr,"00:00:00" , this.dataDiaria,"00:00:00",true))
@@ -645,9 +694,14 @@
                     toast.error("Infome o colaborador substituto.");
                     return false;
                 }
-                else if(this.Gerente.length == 0)
+                else if(this.Ausente == this.Substituto)
                 {
-                    toast.error("Infome o gerente responável.");
+                    toast.error("O colaborador ausente e o substituto não podem ser a mesma pessoa.");
+                    return false;
+                }
+                else if (this.Coordenador === '') 
+                {
+                    toast.error('Por favor, selecione o cargo!');
                     return false;
                 }
                 else if( this.valeRefeicao && this.valorRefeicao === "0,00" || !this.valeRefeicao && this.valorRefeicao !== "0,00" )
@@ -660,16 +714,13 @@
                     toast.error("Inconsistência no vale transporte.");
                     return false;
                 }
-                else if(this.Ausente == this.Substituto)
+                else if(this.Gerente.length == 0)
                 {
-                    toast.error("O colaborador ausente e o substituto não podem ser a mesma pessoa.");
+                    toast.error("Infome o gerente responável.");
                     return false;
                 }
-                else if (this.Coordenador === '') 
-                {
-                    toast.error('Por favor, selecione o cargo!');
-                    return false;
-                }
+                
+                
                 
                 return true;
         },
@@ -714,6 +765,9 @@
             var _SUBSTITUTO = _CODPESUB.nome;
             var _GERENTE = _CODPEGER.nome;
             var _MOTIVO = this.lstTiposAusencia.filter(a => a.codausencia === this.motivoAusencia)[0];
+
+            await this.setarValorDiaria();
+            alert("Valor da diária ajustado para: "+this.VALORDIARIA);
 
             if(this.flag)
             {
@@ -800,7 +854,7 @@
                     ESCALA: this.escala,
                     VDCOORDENADOR: this.VDCOORDENADOR,
                     VALORDIARIA: this.VALORDIARIA,
-                    COORDENADOR:this.Coordenador ? "1":"0"
+                    COORDENADOR:this.Coordenador  ? "1":"0"
                 }
 
                 api.loadingOn()
@@ -881,6 +935,7 @@
                 document.getElementById("txt_Unidade").value = this.selectedRows[0].secao;
                 document.getElementById("txt_Unidade").disabled = true;
                 document.getElementById("chk_Aprovado").value = this.selectedRows[0].aprovado == "1" ? true : false;
+                document.getElementById("chk_Coordenador").value = this.selectedRows[0].coordenador == "1" ? 1 : 0;
                 document.getElementById("txt_Motivo").value = this.selectedRows[0].motivo;
                 document.getElementById("txt_DataDiaria").value = this.selectedRows[0].datadiaria;
                 document.getElementById("txt_HoraInicio").value = this.selectedRows[0].horainicio;
@@ -909,6 +964,7 @@
                 this.horaInicio = this.selectedRows[0].horainicio;
                 this.horaFim = this.selectedRows[0].horafim;
                 this.Aprovado = this.selectedRows[0].aprovado == "1" ? true : false;
+                this.Coordenador = this.selectedRows[0].coordenador == "1" ? 1 : 0;
                 this.Unidade = this.selectedRows[0].codsecao;
                 this.motivoAusencia = this.selectedRows[0].codausenciatipo;
                 this.horaInicio = this.selectedRows[0].horainicio
@@ -1086,6 +1142,11 @@
             this.selectedRows = [];
             this.lstFiltroColabAus = [];
             this.lstColaboradoresSubs = [];
+            this.export = [];
+            this.nexport = [];
+            this.exportados = [];
+            this.Coordenador = ""
+            document.getElementById("chk_Coordenador").value = "";
             M.updateTextFields();
         },
         async getAllTipos()
@@ -1236,7 +1297,7 @@
             }
             
             this.LimparCampos();
-            this.getAllDiariasAusencia();
+            //this.getAllDiariasAusencia();
         },
         async gerarRelatorio()
         {
@@ -1378,6 +1439,7 @@
         M.Modal.init(mdl, optmodal); 
         //############## Modal Cadastro ###############
 
+        M.FormSelect.init(document.querySelectorAll('select'));
         M.updateTextFields();
 
     },
@@ -1388,6 +1450,7 @@
   }
 
 </script>
+
   <style scoped>
     #conteudoDA
     {
@@ -1405,7 +1468,7 @@
         padding-bottom: 2rem;      /* espaço interno abaixo da tabela */
         margin-bottom: 1rem;       /* espaço externo abaixo do container */
         overflow-x: auto;          /* responsivo horizontal */
-        max-height: 56vh;   /* ocupa no máximo 80% da altura da tela */
+        max-height: 45vh;   /* ocupa no máximo 80% da altura da tela */
         overflow-y: auto;   /* adiciona scroll vertical se passar disso */
     }
 

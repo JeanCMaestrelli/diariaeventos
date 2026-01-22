@@ -2,9 +2,9 @@ import axios from "axios"
 import { useToast } from "vue-toastification";
 const toast = useToast();
 //DEV
-const Urlb = "https://localhost:44322/DiariasEventos/";
+//const Urlb = "https://localhost:44322/DiariasEventos/";
 //PRD
-//const Urlb = "http://127.0.0.1:44322/DiariasEventos/";
+const Urlb = "http://127.0.0.1:44322/DiariasEventos/";
 
 const axiosInstance = axios.create({
     baseURL: Urlb
@@ -348,5 +348,18 @@ export const api = {
         v = v.replace(/(\d)(\d{3})(\d{3}),/g, "$1.$2.$3,");
         v = v.replace(/(\d)(\d{3}),/g, "$1.$2,");
         return v;
+    },
+    diferencaEmHoras(data1, data2) 
+    {
+        const [hIni, mIni] = data1.split(':').map(Number)
+        const [hFim, mFim] = data2.split(':').map(Number)
+
+        const d1 = new Date(0, 0, 0, hIni, mIni)
+        const d2 = new Date(0, 0, 0, hFim, mFim)
+
+        const diffMs = d2 - d1
+        return diffMs / (1000 * 60 * 60) // retorna em horas
+
     }
+
 }

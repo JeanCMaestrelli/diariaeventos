@@ -50,7 +50,7 @@
                                 <label for="txt_DescricaoEvento">Descrição</label>
                             </div>
                         </div>
-                        <div hidden class="row">
+                        <div class="row">
                             <div class="input-field col s12 m6 l6">
                                 <input disabled @keyup="Moeda(this.VALORDIARIA,'VALORDIARIA')" v-model="VALORDIARIA" id="txt_VDiaria" name="txt_VDiaria" type="text" class="validate" required 
                                 oninvalid="this.setCustomValidity('Informe o Valor da Diária !!!')"
@@ -58,7 +58,7 @@
                                 >
                                 <label for="txt_VDiaria">Valor da Diária</label>
                             </div>
-                            <div class="input-field col s12 m6 l6">
+                            <div hidden class="input-field col s12 m6 l6">
                                 <input disabled @keyup="Moeda(this.VDCOORDENADOR,'VDCOORDENADOR')" v-model="VDCOORDENADOR" id="txt_VDCoordenador" name="txt_VDCoordenador" type="text" class="validate" required 
                                 oninvalid="this.setCustomValidity('Informe o Valor da Diária !!!')"
                                 onchange="try{setCustomValidity('')}catch(e){}">
@@ -87,7 +87,6 @@
                                 <label for="txt_HoraFim">Fim</label>
                             </div>
                         </div>
-                        
                         <div class="divider" style="height: 10px;"></div>
                         <br>
                         <div class="row">
@@ -176,15 +175,55 @@
                 <button id="EditarEvento" @click="UpdateDiaria($event)" class="waves-effect waves-light btn right btnsEventos">Editar</button>
                 <button id="ExcluirEvento" @click="DeleteDiaria($event)" class="waves-effect waves-light btn right btnsEventos">Excluir</button>
                 <button id="ExportarEvento" @click="exportar()" class="waves-effect waves-light btn right btnsEventos">Exportar</button>
-                <button id="btnFiltros" type="button" @click="filtroTabela()" class="waves-effect waves-light btn right btnsEventos">Exibir Filtros</button>
+                <button id="btnRelatorio" type="button" @click="gerarRelatorio()" class="waves-effect waves-light btn right btnsEventos">RELATÓRIO</button>
             </div>
-            <br>
+            
+            <div class="row">
+                <!-- Select para escolher a coluna -->
+                <div class="input-field col s4">
+                    <select v-model="colunaSelecionada">
+                        <option value="" disabled >Escolha a coluna</option>
+                        <option value="codigo">Código</option>
+                        <option value="evento">Evento</option>
+                        <option value="descricao">Descrição</option>
+                        <option value="datadiaria">Data</option>
+                        <option value="codccusto">Centro Custo</option>
+                        <option value="nome">Nome</option>
+                        <option value="aprovado">Aprovado</option>
+                        <option value="exportado">Exportado</option>
+                    </select>
+                    <label>Coluna para filtrar</label>
+                </div>
+
+                <!-- Campo de filtro genérico -->
+                <div class="input-field col s4" v-if="colunaSelecionada && colunaSelecionada !== 'datadiaria'">
+                    <input type="text" v-model="valorFiltro" placeholder="Digite o filtro">
+                </div>
+
+                <!-- Campos de data inicial e final -->
+                <div class="input-field col s4" v-if="colunaSelecionada === 'datadiaria'">
+                    <input type="date" v-model="dataInicial">
+                    <label>Data Inicial</label>
+                </div>
+                <div class="input-field col s4" v-if="colunaSelecionada === 'datadiaria'">
+                    <input type="date" v-model="dataFinal">
+                    <label>Data Final</label>
+                </div>
+            </div>
+            
             <div class="row">
                 <div class="col s12 z-depth-1" id="tableContainerDE" style="min-height: 400px;">
                     <table :items="Rows" class="centered striped" id="tabDados">
                         <thead style="height:60px;border-bottom: solid;border-width: thin;">
                         <tr>
-                            <th class="tblColText">Marcar</th>
+                            <th class="tblColText"><span class="tblHeader">Marcar
+                                <!-- Checkbox para marcar todos -->
+                                <label>
+                                <input type="checkbox" v-model="selectAll" @change="toggleAll"/>
+                                <span></span>
+                                </label>
+                            </span></th>
+                            <th class="tblColText">Codigo</th>
                             <th class="tblColText">Evento</th>
                             <th class="tblColText">Descrição</th>
                             <th class="tblColText">Data</th>
@@ -197,14 +236,14 @@
                         </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="tipo in lstEventos" :key="tipo.codigo">
+                            <tr v-for="tipo in dadosFiltrados" :key="tipo.codigo">
                                 <td>
                                     <label>
                                     <input type="checkbox" :id="tipo.codigo" v-model="selectedRows" :value="tipo"/>
                                     <span></span>
                                     </label>
                                 </td>
-                               
+                                <td>{{ tipo.codigo }}</td>
                                 <td>{{ tipo.evento }}</td>
                                 <td>{{ tipo.descricao }}</td>
                                 <td>{{ tipo.datadiaria }}</td>
@@ -237,7 +276,7 @@
   </template>
   
   <script>
-
+  import { inject } from 'vue'
   import MenuLateral from '@/components/MenuLateral.vue'
   import M from 'materialize-css'
   import { api } from  "../service/apiservice.js"
@@ -245,6 +284,10 @@
   const toast = useToast();
 
   export default {
+    setup() {
+        const vdiarias = inject('dadosGlobais')
+        return { vdiarias }
+    },
     name: 'DiariaEventosView',
     components: {
       MenuLateral
@@ -271,6 +314,7 @@
             escala:"",
             obs:"",
             selectedRows:[],
+            selectAll:[],
             flag:true,
             flagex:true,
             filtro:false,
@@ -282,6 +326,10 @@
             nexport: [],
             export: [],
             exportados: [],
+            colunaSelecionada: "datadiaria",
+            valorFiltro: "",
+            dataInicial: "",
+            dataFinal: "",
             USUARIO: JSON.parse(sessionStorage.getItem("batata")).usuario
         }
     },
@@ -292,10 +340,10 @@
                 rows += 1;
                 if(this.lstEventos.length == rows)
                 {
-                     setTimeout(  () => {
+                      setTimeout(  () => {
                         M.FormSelect.init(document.querySelectorAll('select'));
                         api.loadingOff();
-                    }, "1000");
+                    }, "1000"); 
                 }
             })
         },
@@ -306,16 +354,58 @@
                 rows += 1;
                 if(this.lstColaboradores.length == rows)
                 {
-                     setTimeout(  () => {
+/*                      setTimeout(  () => {
                         M.FormSelect.init(document.querySelectorAll('select'));
                         api.loadingOff();
-                    }, "1000");
+                    }, "1000"); */
                 }
             })
+        },
+        dadosFiltrados() {
+            return this.lstEventos.filter(item => {
+
+                this.selectedRows = [];
+
+                if (!this.colunaSelecionada) return true;
+
+                // Filtro por data (período)
+                if (this.colunaSelecionada === "datadiaria") {
+                    if (this.dataInicial && this.dataFinal) {
+                        const dataItem = new Date(item.datadiaria.split('/').reverse().join('-'));
+                        const inicio = new Date(this.dataInicial);
+                        const fim = new Date(this.dataFinal);
+                        return dataItem >= inicio && dataItem <= fim;
+                    }
+                    return true;
+                }
+
+                // Filtro genérico (texto)
+                const valor = this.valorFiltro.toLowerCase();
+                return item[this.colunaSelecionada]?.toString().toLowerCase().includes(valor);
+            });
+        }
+    },
+    watch: {
+        // Atualiza o checkbox geral conforme seleção individual
+        selectedRows(newVal) 
+        {
+            // Atualiza o checkbox geral conforme seleção
+            this.selectAll = newVal.length > 0 && newVal.length === this.dadosFiltrados.length;
         }
     },
     methods:
     {
+        toggleAll() 
+        {
+            if (this.selectAll) {
+                // Marca apenas os itens filtrados
+                this.selectedRows = [...this.dadosFiltrados];
+
+            } else {
+                // Desmarca todos
+                this.selectedRows = [];
+            }
+        },
         selectUnidade()
         {    
             document.getElementById("txt_UnidadeEvento").value = this.Unidade.codccusto;
@@ -369,6 +459,25 @@
             this.escala = this.Colaborador.horario;
             M.updateTextFields();
         },
+        async setarValorDiaria()
+        {
+            var valoresDiaria = this.vdiarias.find(item => item.estado === this.Unidade.estadoevento && item.codfuncao === this.Coordenador);
+
+            // calcula horas trabalhadas
+            const horasTrabalhadas = api.diferencaEmHoras(this.horaInicio, this.horaFim)
+
+            if (valoresDiaria) 
+            {
+                // aplica regra: se horas > previstas, dobra o valor
+                const valorFinal = horasTrabalhadas > valoresDiaria.horas 
+                    ? valoresDiaria.valor * 2 
+                    : valoresDiaria.valor;
+
+                this.VALORDIARIA = api.Moeda(valorFinal.toFixed(2).toString());
+            }
+
+            M.updateTextFields();
+        },
         async getAllAprovadores(_codevento)
         {
             await api.get("getallaprovadoresevento",{codevento:_codevento}).then(r=>{
@@ -391,13 +500,15 @@
             //var databr = api.dataAtualBr();
             var databr = this.dataInicio;
 
-            if(this.dataDiaria === "" || this.horaInicio === "" || this.horaFim === "")
-            {
-                return false;
-            }
-            else if(this.Unidade === "" || this.Unidade.length == 0)
+            
+            if(this.Unidade === "" || this.Unidade.length == 0)
             {
                 toast.error("Selecione o evento da diária.");
+                return false;
+            }
+            else if(this.dataDiaria === "" || this.horaInicio === "" || this.horaFim === "")
+            {
+                toast.error("Informe a data da diária.");
                 return false;
             }
             else if( this.Colaborador === "" || this.Colaborador.length == 0)
@@ -455,8 +566,6 @@
             
             document.getElementById("txt_Unidade").disabled = false;
 
-            await this.getAllEventos();
-
             this.$nextTick(() => 
             {
                 M.updateTextFields();
@@ -480,6 +589,9 @@
             this.dataDiaria = document.getElementById("txt_DataDiaria").value;
             this.horaInicio = document.getElementById("txt_HoraInicio").value;
             this.horaFim = document.getElementById("txt_HoraFim").value;
+
+            await this.setarValorDiaria();
+            alert("Valor da diária ajustado para: "+this.VALORDIARIA);
 
             if(this.flag)
             {
@@ -619,18 +731,23 @@
 
                 this.titulo = "Editar Diária de Eventos"
 
-                var manobra = this.selectedRows;
+                let manobra = [];
+                manobra.push(this.selectedRows[0]);
+
                 this.LimparCampos();
+
                 M.FormSelect.init(document.querySelectorAll('select'));
                 M.Modal.getInstance(document.getElementById("FormCadEventos")).open();
 
                 this.flag = false;
                 this.selectedRows = manobra;
-                document.getElementById("txt_Codigo").value = this.selectedRows[0].codigo;
-                var unidade = this.lstUnidades.filter(a => a.codevento === this.selectedRows[0].codevento);
 
+                document.getElementById("txt_Codigo").value = this.selectedRows[0].codigo;
+
+                let unidade = this.lstUnidades.filter(a => a.codevento === this.selectedRows[0].codevento);
                 document.getElementById("txt_Unidade").value = unidade[0].evento;
                 document.getElementById("txt_Unidade").disabled = true;
+
                 document.getElementById("chk_Aprovado").value = this.selectedRows[0].aprovado == "1" ? true : false;
                 document.getElementById("chk_Coordenador").value = this.selectedRows[0].coordenador == "1" ? 1 : 0;
                 document.getElementById("txt_UnidadeEvento").value = this.selectedRows[0].codccusto;
@@ -672,9 +789,6 @@
                 this.VALORDIARIA = api.MoedaBanco(this.selectedRows[0].valordiaria);
                 this.VDCOORDENADOR = api.MoedaBanco(this.selectedRows[0].vdcoordenador);
                 
-                
-                await this.getAllEventos();
-                await this.GetAllColaboradores();
                 await this.getAllAprovadores(this.Unidade.codevento);
 
                 M.FormSelect.init(document.querySelectorAll('select'));
@@ -683,6 +797,7 @@
                 document.getElementById("EditarEventoModal").textContent = "Cancelar";
                 
                 M.updateTextFields();
+                api.loadingOff();
             }
             else//cancelar ediçao
             {
@@ -854,6 +969,7 @@
             this.nexport = [];
             this.export = [];
             this.exportados = [];
+            this.nexport = [];
 
             M.FormSelect.init(document.querySelectorAll('select'));
 
@@ -909,8 +1025,9 @@
                 }
                 api.loadingOff();
             });
-            //this.getAllEventos();
-            this.GetAllColaboradores();
+
+            await this.GetAllColaboradores();
+            await this.getAllEventos();
         },
         compareDates(data1,hora1,data2,hora2,tipo=false) 
         {
@@ -926,29 +1043,6 @@
             return dt1 >= dt2 ? true : false
 
         },
-        filtroTabela()
-        {
-            if(!this.filtro)
-            {
-                this.filtro = true;
-                let colHeaders = document.querySelectorAll('.tblColText');
-                document.querySelector('#btnFiltros').textContent = "Esconder Filtro";
-                colHeaders.forEach((colHeader, index) => {
-                    colHeader.appendChild(generateDropdown(index));
-                });
-            }
-            else
-            {
-                this.filtro = false;
-                let colHeaders = document.querySelectorAll('.tblColText');
-                document.querySelector('#btnFiltros').textContent = "Exibir Filtros";
-                colHeaders.forEach((colHeader, index) => {
-                    let child = document.querySelector('[id="slc-'+index+'"]');
-                    colHeader.removeChild(child);
-                });
-                resetfilter();
-            }
-        },
         async exportar()
         {
         
@@ -963,14 +1057,15 @@
                 i.codcoligada = "20";
                 if(i.aprovado == 1 )
                 {
-                    if(i.exportado == 0)
+                    this.export.push(i);
+/*                     if(i.exportado == 0)
                     {
                         this.export.push(i);
                     }
                     else
                     {
                         this.exportados.push(i.evento);
-                    }
+                    } */
                 }
                 else
                 {
@@ -984,11 +1079,11 @@
                 toast.error("Os eventos: \n"+this.nexport+"\nNão foram exportados por que não estão aprovados.");
                 this.nexport = [];
             }
-            if(this.exportados.length > 0)
+/*             if(this.exportados.length > 0)
             {
                 toast.error("Os eventos: \n"+this.exportados+"\nJá foram exportados anteriormente.");
                 this.exportados = [];
-            }
+            } */
 
             if(this.export.length > 0)
             {
@@ -1011,6 +1106,78 @@
                     document.body.appendChild(a);
                     a.click();
                     window.URL.revokeObjectURL(url);
+                })
+                .catch(error => console.error('Erro ao baixar o arquivo:', error));
+            }
+            api.loadingOff();
+            this.LimparCampos();
+        },
+        async gerarRelatorio()
+        {
+        
+            if(this.selectedRows.length == 0)
+            {
+                toast.error("Marque os eventos à gerar o relatório de exportação.");
+                return;
+            }
+
+            this.selectedRows.forEach( i => 
+            {
+                i.codcoligada = "20";
+                if(i.aprovado == 1 )
+                {
+                    this.export.push(i);
+                }
+                else
+                {
+                    this.nexport.push(i);
+                }
+            });
+
+            if(this.nexport.length > 0)
+            {
+                var cods = "";
+                var x = 1;
+                this.nexport.forEach(i => {
+                    if(x < this.nexport.length)
+                    {
+                        cods += i.codigo + ", ";
+                    }
+                    else
+                    {
+                        cods += i.codigo
+                    }
+                    x++;
+                });
+                toast.error("Existem eventos selecionados para serem exportados que não estão aprovados.\nEventos: " + cods);
+                this.nexport = [];
+                return;
+            }
+            
+            if(this.export.length > 0)
+            {
+                api.loadingOn()
+               await fetch(api.getUrl() + "RelatorioDiariasEventos", { 
+                    method: 'POST', 
+                    headers: {
+                'Authorization': `${api.getToken()}`,
+                "Content-type": "application/json",
+                "Access-Control-Allow-Origin": "*",
+                'Access-Control-Allow-Methods':'GET,PUT,POST,DELETE,PATCH,OPTIONS',
+              }, body: JSON.stringify(this.export) })
+                .then(response => response.blob())
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    //a.style.display = 'none';
+                    link.href = url;
+                    link.setAttribute("download",`Rel.DiariasEventos.xlsx`);
+  
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    toast.success("Download do relatório Excel realizado com sucesso!");
                 })
                 .catch(error => console.error('Erro ao baixar o arquivo:', error));
             }
@@ -1093,88 +1260,6 @@
     }
   }
 
-  function generateDropdown(index) 
-{
-    let columnData = [];
-    let rows = document.querySelectorAll('tr');
-    rows.forEach((row, i) => {
-        if (i == 0) {
-            columnData.push('');
-            return;
-        }
-        let cells = row.getElementsByTagName('td');
-        columnData.push(cells[index].innerText);
-    });
-    // REMOVE DUPLICATES
-    let uniqColumnData = [...new Set(columnData)];
-    // GENERATE THE SELECT OPTION
-    let select = document.createElement('select');
-
-    uniqColumnData.map((data) => {
-        let option = document.createElement('option');
-        option.setAttribute('value', data);
-
-        let optionText = document.createTextNode(data);
-        option.appendChild(optionText);
-
-        select.appendChild(option);
-    });
-    select.classList.add("browser-default");
-    select.classList.add("filtros");
-    select.setAttribute('id', "slc-"+index);
-    select.addEventListener('change', function() {
-        filterTable(this.value);
-        clearSelect(select.id);
-    });
-
-    return select;
-}
-
-function clearSelect(id) 
-{
-    let selects = document.getElementsByClassName('filtros');
-
-    Array.from(selects).forEach((el) => {
-        if (id !== el.attributes.id.value) {
-            el.value = '';
-        }
-    });
-}
-
-function resetfilter()
-{
-    const table = document.querySelector('#tabDados');
-    const rows = table.getElementsByTagName('tr');
-    for (let i = 1; i < rows.length; i++) {
-        const cells = rows[i].getElementsByTagName('td');
-        for (let j = 0; j < cells.length; j++) {
-            rows[i].style.display = '';
-        }
-    }
-}
-
-function filterTable(filter) 
-{
-    const table = document.querySelector('#tabDados');
-    const rows = table.getElementsByTagName('tr');
-
-    // LOOP THROUGH ALL ROWS EXCEPT FOR HEADERS
-    for (let i = 1; i < rows.length; i++) {
-        const cells = rows[i].getElementsByTagName('td');
-        let found = false;
-
-        // LOOP THROUGH ALL CELLS WITHIN THE ROW
-        for (let j = 0; j < cells.length; j++) {
-            const cellText = cells[j].textContent || cells[j].innerText;
-            if (cellText == filter || cellText.includes(filter)) {
-                found = true;
-                break;
-            }
-        }
-        rows[i].style.display = found ? '' : 'none';
-    }
-}
-
 </script>
   <style scoped>
     #conteudoDE
@@ -1193,7 +1278,7 @@ function filterTable(filter)
         padding-bottom: 2rem;      /* espaço interno abaixo da tabela */
         margin-bottom: 1rem;       /* espaço externo abaixo do container */
         overflow-x: auto;          /* responsivo horizontal */
-        max-height: 56vh;   /* ocupa no máximo 80% da altura da tela */
+        max-height: 45vh;   /* ocupa no máximo 80% da altura da tela */
         overflow-y: auto;   /* adiciona scroll vertical se passar disso */
     }
     .Eventos
